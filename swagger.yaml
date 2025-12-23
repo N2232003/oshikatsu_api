@@ -1,0 +1,753 @@
+openapi: 3.0.3
+info:
+  title: 推し活管理アプリ API
+  description: |
+    アイドルファン向け推し活管理アプリのMVP版API仕様。認証はAPIキー方式を採用。
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: ローカル開発環境
+  - url: https://virtserver.swaggerhub.com/s2232003/swagger/1.0.0
+    description: SwaggerHub API Auto Mocking
+  - url: https://api.oshikatsu.example.com/v1
+    description: 本番環境
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /auth/api-key:
+    post:
+      summary: APIキー発行
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/inline_response_200"
+
+  /home:
+    get:
+      summary: ホーム情報取得（最推し）
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  idol_name:
+                    type: string
+                  group_name:
+                    type: string
+                  start_date:
+                    type: string
+                    format: date
+                  days_oshi:
+                    type: integer
+
+  /idols:
+    get:
+      summary: アイドル一覧を取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idol"
+    post:
+      summary: アイドルを登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Idol"
+      responses:
+        "201":
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idol"
+
+  /idols/{id}:
+    get:
+      summary: アイドル詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idol"
+    patch:
+      summary: アイドル情報を更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Idol"
+      responses:
+        "200":
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idol"
+    delete:
+      summary: アイドルを削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+  /idols/{id}/main:
+    patch:
+      summary: 最推しを切り替え
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 切り替え成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  idol:
+                    $ref: "#/components/schemas/Idol"
+
+  /events:
+    get:
+      summary: イベント一覧取得（検索対応）
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: タイトル検索キーワード
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      summary: イベント登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "201":
+          description: 登録成功
+
+  /events/{id}:
+    get:
+      summary: イベント詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    patch:
+      summary: イベント更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      summary: イベント削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+  /expenses:
+    get:
+      summary: 出費一覧取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+    post:
+      summary: 出費登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Expense"
+      responses:
+        "201":
+          description: 登録成功
+
+  /expenses/{id}:
+    get:
+      summary: 出費詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+    patch:
+      summary: 出費更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Expense"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      summary: 出費削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+  /expenses/summary:
+    get:
+      summary: 出費集計
+      parameters:
+        - in: query
+          name: by
+          schema:
+            type: string
+            enum: [category, idol, total]
+          required: true
+        - in: query
+          name: start
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: 集計結果
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      type: object
+                      properties:
+                        category:
+                          type: string
+                        idol_name:
+                          type: string
+                        total_amount:
+                          type: integer
+                  - type: object
+                    properties:
+                      total_amount:
+                        type: integer
+
+  /memories:
+    get:
+      summary: 思い出一覧取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Memory"
+    post:
+      summary: 思い出登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Memory"
+      responses:
+        "201":
+          description: 登録成功
+
+  /memories/{id}:
+    get:
+      summary: 思い出詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Memory"
+    patch:
+      summary: 思い出更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Memory"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      summary: 思い出削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+  /todos:
+    get:
+      summary: やること一覧取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+    post:
+      summary: やること登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Todo"
+      responses:
+        "201":
+          description: 登録成功
+
+  /todos/{id}:
+    get:
+      summary: やること詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+    patch:
+      summary: やること更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Todo"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      summary: やること削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+  /favorite_urls:
+    get:
+      summary: お気に入りURL一覧取得
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FavoriteUrl"
+    post:
+      summary: お気に入りURL登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteUrl"
+      responses:
+        "201":
+          description: 登録成功
+
+  /favorite_urls/{id}:
+    get:
+      summary: お気に入りURL詳細取得
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoriteUrl"
+    patch:
+      summary: お気に入りURL更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriteUrl"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      summary: お気に入りURL削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: 削除成功
+
+components:
+  schemas:
+    Idol:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        group_name:
+          type: string
+        color_base_hex:
+          type: string
+          example: "#FF69B4"
+        color_accent_hex:
+          type: string
+          example: "#FFD700"
+        start_date:
+          type: string
+          format: date
+          description: 推し始めの日付（任意）
+        is_main:
+          type: boolean
+          description: 最推しかどうか
+        image_url:
+          type: string
+          format: uri
+          description: アイドルの画像URL
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        idol_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        date:
+          type: string
+          format: date
+        location:
+          type: string
+        content:
+          type: string
+        start_datetime:
+          type: string
+          format: date-time
+        end_datetime:
+          type: string
+          format: date-time
+        is_all_day:
+          type: boolean
+          default: false
+        description:
+          type: string
+        status:
+          type: string
+          enum: [planned, ongoing, attended, cancelled]
+        reminder_enabled:
+          type: boolean
+          default: false
+        reminder_offset:
+          type: string
+          description: ISO8601 duration
+        color_hex:
+          type: string
+          example: "#FF69B4"
+        image_urls:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: uri
+        satisfaction:
+          type: integer
+          description: イベント満足度（1〜5など）
+        event_url:
+          type: string
+          format: uri
+          description: イベント公式ページやチケットページのURL
+
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        idol_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        currency:
+          type: string
+        category:
+          type: string
+        date:
+          type: string
+          format: date
+        arrival_date:
+          type: string
+          format: date
+        content:
+          type: string
+
+    Memory:
+      type: object
+      required:
+        - title
+        - date
+      properties:
+        id:
+          type: string
+          format: uuid
+        idol_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        content:
+          type: string
+        date:
+          type: string
+          format: date
+        image_urls:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            format: uri
+        satisfaction:
+          type: integer
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        idol_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, done]
+        due_date:
+          type: string
+          format: date
+
+    FavoriteUrl:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+        memo:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    inline_response_200:
+      type: object
+      properties:
+        api_key:
+          type: string
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      name: X-API-Key
+      in: header
